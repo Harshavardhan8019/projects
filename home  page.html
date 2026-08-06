@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Personal Library Manager - Home</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 0 16px;
+      background-color: #fafafa;
+      color: #333;
+    }
+    header {
+      background-color: #5947ff;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+    }
+    button.logout-btn {
+      background: #ff5959;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      float: right;
+      font-weight: bold;
+    }
+    section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      border-bottom: 2px solid #5947ff;
+      padding-bottom: 8px;
+      margin-top: 0;
+    }
+    ul.book-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    ul.book-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #ddd;
+    }
+    form input, form select, form button {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      margin: 10px 0;
+      box-sizing: border-box;
+      border-radius: 6px;
+      border: 1px solid #bbb;
+      font-size: 1em;
+    }
+    form button {
+      background: #5947ff;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    form button:hover {
+      background: #4636b3;
+    }
+    body   {
+  font-family: Arial, sans-serif;
+  max-width: 1020px;
+  margin: 20px auto;
+  background-image: url('download.jpg'); /* Path to your image */
+  background-size: cover;        /* Cover entire area */
+  background-repeat: no-repeat;  /* Don’t tile */
+  background-position: center;   /* Center image */
+  background-attachment: fixed;  /* Fixed background during scroll */
+  color: #333;                   /* Text color for readability */
+  padding: 10px;
+}
+    
+  </style>
+</head>
+<body>
+  <header>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <h1>Personal Library Manager</h1>
+    <p>Welcome, {{ name }}!</p>
+  </header>
+  <section>
+    <h2>Add New Book</h2>
+    <form id="addBookForm" onsubmit="event.preventDefault(); addBook();">
+      <input id="title" name="title" placeholder="Title" required>
+      <input id="author" name="author" placeholder="Author" required>
+      <input id="genre" name="genre" placeholder="Genre" required>
+      <input id="year" name="year" placeholder="Year" type="number" required min="0">
+      <select id="status" name="status" required>
+        <option value="" disabled selected>Status</option>
+        <option value="read">Read</option>
+        <option value="unread">Unread</option>
+      </select>
+      <button type="submit">Add Book</button>
+    </form>
+    <p id="msg" style="color:red;"></p>
+  </section>
+  <section>
+    <h2>Your Books</h2>
+    <ul id="booksList" class="book-list">Loading books...</ul>
+  </section>
+<script>
+  async function logout() {
+    await fetch('/logout');
+    window.location.href = "/login";
+  }
+
+  async function fetchBooks() {
+    let res = await fetch('/api/books');
+    if(res.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    let books = await res.json();
+    let list = document.getElementById('booksList');
+    list.innerHTML = '';
+    if(books.length === 0){
+      list.innerHTML = '<li>No books added yet.</li>';
+      return;
+    }
+    books.forEach(book => {
+      let li = document.createElement('li');
+      li.textContent = `${book.title} by ${book.author} (${book.year}) - ${book.status}`;
+      list.appendChild(li);
+    });
+  }
+
+  async function addBook() {
+    let title = document.getElementById('title').value.trim();
+    let author = document.getElementById('author').value.trim();
+    let genre = document.getElementById('genre').value.trim();
+    let year = document.getElementById('year').value;
+    let status = document.getElementById('status').value;
+
+    let res = await fetch('/api/books', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({title, author, genre, year: +year, status})
+    });
+    let data = await res.json();
+    let msg = document.getElementById('msg');
+    if(data.success){
+      msg.style.color = "green";
+      msg.textContent = data.message;
+      document.getElementById('addBookForm').reset();
+      fetchBooks();
+    } else {
+      msg.style.color = "red";
+      msg.textContent = data.error;
+    }
+  }
+  fetchBooks();
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Personal Library Manager</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 20px auto;
+        background: #fafafa;
+        color: #333;
+        padding: 10px;
+    }
+    h1 {
+        text-align: center;
+        color: #4a35a8;
+    }
+    form, .controls {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    input[type="text"], input[type="number"], select {
+        width: 100%;
+        padding: 8px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        margin-top: 5px;
+        font-size: 1em;
+        box-sizing: border-box;
+    }
+    button {
+        margin-top: 15px;
+        padding: 10px 15px;
+        background: #4a35a8;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+    button:hover {
+        background: #342675;
+    }
+    #bookList {
+        list-style: none;
+        padding: 0;
+        max-height: 300px;
+        overflow-y: auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    #bookList li {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+    #bookList li:last-child {
+        border-bottom: none;
+    }
+    .controls button {
+        margin-right: 15px;
+    }
+    #summary {
+        margin-top: 10px;
+        background: #e0e0ff;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+    @media (min-width: 700px) {
+        form > label, form > input, form > select {
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+        form > label { width: 90px; }
+        form > input, form > select { width: 150px; }
+        form > button { width: 120px; margin-top: 0; vertical-align: bottom;}
+    }
+</style>
+</head>
+<body {
+  font-family: Arial, sans-serif;
+  max-width: 1520px;
+  margin: 20px auto;
+  background-image: url('harshha.jpg'); 
+  background-size: cover;      
+  background-repeat: no-repeat; 
+  background-position: aria-setsize="social-btn"   ;
+  background-attachment: fixed;  
+  color: #333;                   
+  padding: 10px;
+}
+>
+<h1>My Personal Library</h1>
+
+<form id="bookForm">
+    <label for="title">Title:</label>
+    <input type="text" id="title" required placeholder="Book Title" />
+    <label for="author">Author:</label>
+    <input type="text" id="author" required placeholder="Author Name" />
+    <label for="genre">Genre:</label>
+    <input type="text" id="genre" required placeholder="Genre" />
+    <label for="year">Year:</label>
+    <input type="number" id="year" required placeholder="Year" min="1000" max="9999" />
+    <label for="status">Read/Unread:</label>
+    <select id="status" required>
+        <option value="read">Read</option>
+        <option value="unread">Unread</option>
+    </select>
+    <button type="submit">Add Book</button>
+</form>
+
+<div class="controls">
+    <button onclick="listAllBooks()">List All Books</button>
+    <button onclick="listBooksSorted()">List Books Sorted by Year</button>
+    <input type="text" id="searchAuthorInput" placeholder="Search by Author" />
+    <button onclick="searchByAuthor()">Search</button>
+    <input type="text" id="deleteTitleInput" placeholder="Delete Book by Title" />
+    <button onclick="deleteByTitle()">Delete</button>
+    <button onclick="showReadingSummary()">Show Reading Summary</button>
+    <button onclick="showUppercaseTitles()">Show UPPERCASE Titles</button>
+    <button onclick="saveLibrary()">Save Library</button>
+    <button onclick="loadLibrary()">Load Library</button>
+</div>
+
+<ul id="bookList"></ul>
+
+<div id="summary"></div>
+
+<script>
+let library = [];
+
+// Add book form submit handling
+document.getElementById('bookForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const book = {
+        title: document.getElementById('title').value.trim(),
+        author: document.getElementById('author').value.trim(),
+        genre: document.getElementById('genre').value.trim(),
+        year: Number(document.getElementById('year').value),
+        status: document.getElementById('status').value
+    };
+    library.push(book);
+    showMessage(`Book '${book.title}' added.`);
+    this.reset();
+});
+
+function showMessage(msg) {
+    const summaryDiv = document.getElementById('summary');
+    summaryDiv.style.color = '#333';
+    summaryDiv.textContent = msg;
+}
+
+function listAllBooks() {
+    if(library.length === 0) {
+        showMessage('No books in library.');
+        return;
+    }
+    displayBooks(library);
+}
+
+function listBooksSorted() {
+    if(library.length === 0) {
+        showMessage('No books in library.');
+        return;
+    }
+    let sortedBooks = [...library].sort((a, b) => a.year - b.year);
+    displayBooks(sortedBooks);
+}
+
+function searchByAuthor() {
+    const author = document.getElementById('searchAuthorInput').value.trim().toLowerCase();
+    if(!author) {
+        showMessage('Enter an author to search.');
+        return;
+    }
+    let results = library.filter(book => book.author.toLowerCase().includes(author));
+    if(results.length === 0) {
+        showMessage("No books found for author '" + author + "'");
+    } else {
+        displayBooks(results);
+    }
+}
+
+function deleteByTitle() {
+    const title = document.getElementById('deleteTitleInput').value.trim().toLowerCase();
+    if(!title) {
+        showMessage('Enter a title to delete.');
+        return;
+    }
+    const originalLength = library.length;
+    library = library.filter(book => book.title.toLowerCase() !== title);
+    if(library.length < originalLength) {
+        showMessage(`Book titled '${title}' deleted.`);
+    } else {
+        showMessage(`No book with title '${title}' found.`);
+    }
+    displayBooks(library);
+}
+
+function showReadingSummary() {
+    const total = library.length;
+    if(total === 0) {
+        showMessage('Library is empty.');
+        return;
+    }
+    const readCount = library.filter(book => book.status === 'read').length;
+    const unreadCount = total - readCount;
+    showMessage(`Reading Summary: Read - ${readCount} (${((readCount/total)*100).toFixed(2)}%), Unread - ${unreadCount} (${((unreadCount/total)*100).toFixed(2)}%)`);
+}
+
+function showUppercaseTitles() {
+    if(library.length === 0) {
+        showMessage('Library is empty.');
+        return;
+    }
+    let upperTitles = library.map(book => book.title.toUpperCase());
+    displayBooks(upperTitles.map(t => ({title: t, author: '', genre: '', year: '', status: ''})));
+}
+
+function saveLibrary() {
+    localStorage.setItem('library', JSON.stringify(library));
+    showMessage('Library saved locally.');
+}
+
+function loadLibrary() {
+    const saved = localStorage.getItem('library');
+    if(saved) {
+        library = JSON.parse(saved);
+        showMessage('Library loaded locally.');
+        displayBooks(library);
+    } else {
+        showMessage('No saved library found.');
+    }
+}
+
+function displayBooks(books) {
+    const list = document.getElementById('bookList');
+    list.innerHTML = '';
+    books.forEach(book => {
+        const li = document.createElement('li');
+        if(typeof book === 'string') {
+            li.textContent = book;
+        } else {
+            li.textContent = `${book.title}${book.author ? ' by ' + book.author : ''}${book.year ? ' (' + book.year + ')' : ''} - ${book.status}`;
+        }
+        list.appendChild(li);
+    });
+}
+
+window.onload = () => {
+    loadLibrary();
+}
+</script>
+
+</body>
+</html>

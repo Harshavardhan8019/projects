@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Advanced Sliding Auth UI</title>
+<style>
+body { 
+    background: url('https://images.unsplash.com/photo-1519121782217-038b9932a7ca?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover; 
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+}
+.container {
+    width: 400px; height: 520px; background: rgba(255,255,255,0.18); 
+    box-shadow: 0 8px 32px 0 rgba(31,38,135,0.37); 
+    backdrop-filter: blur(9px); border-radius: 28px; 
+    border: 1.5px solid rgba(255,255,255,0.14); 
+    overflow: hidden; position: relative;
+    transition: box-shadow .3s;
+}
+.tabs { display: flex; gap: 2px; justify-content: center; margin-top: 28px; }
+.tab-btn { flex: 1; padding: 12px 0; background: none; border: none; cursor: pointer; font-size: 1.2em; color: #4953a0; font-weight: 600; letter-spacing: 1px; }
+.tab-btn.active { color: #fff; background: linear-gradient(90deg,#7c3aed,#fd8a9a); }
+.slider { position: absolute; top: 66px; left: 0; width: 200px; height: 4px; background: #7c3aed; border-radius: 2px; transition: left .4s; }
+.form-wrapper { display: flex; width: 800px; transition: left .45s cubic-bezier(.7,.2,.6,.9); position: absolute; left: 0; top: 72px; }
+.form-wrapper.move { left: -400px; }
+.form-block { width: 400px; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 46px 28px; }
+input { width: 92%; height: 44px; border-radius: 24px; background: rgba(255,255,255,0.24); border: none; padding: 0 18px; font-size: 1em; color: #423281; backdrop-filter: blur(3px); outline: none; }
+input:focus { box-shadow: 0 0 0 2px #b59fe9; }
+.auth-btn { width: 120px; height: 44px; border-radius: 24px; border: none; background: linear-gradient(90deg,#7c3aed,#fd8a9a); color: #fff; font-weight: 600; font-size: 1em; cursor: pointer;}
+.social-row { display: flex; gap: 12px; margin-top: 12px; }
+.social-btn { width: 40px; height: 40px; background: rgba(255,255,255,0.34); border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(36,64,92,.13); transition: background .2s;}
+.social-btn:hover { background: #f3e7fa; }
+@media (max-width:650px){
+    .container{ width: 95vw; height: 520px;}
+    .form-wrapper,.form-wrapper.move{ width: 190vw; left:0;}
+    .form-block{ width:95vw;}
+    .slider{ width:48vw;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="slideAuth(0)">Login</button>
+        <button class="tab-btn" onclick="slideAuth(1)">Signup</button>
+    </div>
+    <div class="slider" id="slider"></div>
+    <div class="form-wrapper" id="formWrap">
+        <form class="form-block">
+            <input type="email" placeholder="Email address">
+            <input type="password" placeholder="Password">
+            <button class="auth-btn">Login</button>
+            <div class="social-row">
+                <button class="social-btn"><img src="https://cdn-icons-png.flaticon.com/512/281/281764.png" width="23" alt="Google"></button>
+                <button class="social-btn"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="21" alt="Facebook"></button>
+                <button class="social-btn"><img src="https://cdn-icons-png.flaticon.com/512/733/733553.png" width="21" alt="GitHub"></button>
+            </div>
+        </form>
+        <form class="form-block">
+            <input type="text" placeholder="Your name">
+            <input type="email" placeholder="Email address">
+            <input type="password" placeholder="Password">
+            <input type="password" placeholder="Confirm password">
+            <button class="auth-btn">Signup</button>
+        </form>
+    </div>
+</div>
+<script>
+function slideAuth(idx){
+  document.querySelectorAll('.tab-btn').forEach((el,i)=>el.classList.toggle('active',i==idx));
+  document.getElementById('slider').style.left = `${idx*200}px`;
+  let block = document.getElementById('formWrap');
+  block.classList.toggle('move',idx==1);
+}
+// Extra: you can add animated validation, or Lottie animations in this script.
+</script>
+</body>
+</html>
